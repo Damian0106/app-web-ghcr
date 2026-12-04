@@ -1,0 +1,39 @@
+name: Pruebas y publicación en GHCR
+
+on:
+  push:
+    branches: [ "main" ]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  pruebas-y-publicacion:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+
+      - name: Ejecutar pruebas con pytest
+        run: pytest
+
+      - name: Iniciar sesión en GHCR
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+
+      - name: Construir la imagen
+        run: docker build -t ghcr.io/damian0106/app-web-ghcr:1.0.0 -t ghcr.io/damian0106/app-web-ghcr:latest .
+
+      - name: Publicar la imagen en GHCR
+        run: |
+          docker push ghcr.io/damian0106/app-web-ghcr:1.0.0
+          docker push ghcr.io/damian0106/app-web-ghcr:latest
