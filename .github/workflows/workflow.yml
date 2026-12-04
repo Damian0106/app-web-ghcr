@@ -28,12 +28,12 @@ jobs:
         run: pytest
 
       - name: Iniciar sesión en GHCR
-        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+        run: echo "${{ secrets.TENDECIAS}}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
 
       - name: Construir la imagen
-        run: docker build -t ghcr.io/damian0106/app-web-ghcr:1.0.0 -t ghcr.io/damian0106/app-web-ghcr:latest .
+        run: docker build -t ghcr.io/damian0106/app-web-ghcr:1.0.0 .
 
       - name: Publicar la imagen en GHCR
         run: |
           docker push ghcr.io/damian0106/app-web-ghcr:1.0.0
-          docker push ghcr.io/damian0106/app-web-ghcr:latest
+          
